@@ -1,0 +1,11 @@
+apiVersion: v1
+kind: Pod
+metadata:
+  name: hello-world-pod
+  labels:
+    app: hello-world
+spec:
+  restartPolicy: Never
+  containers:
+    - name: hello-world-container
+      image: robzee/hello-world-bootcamp:v1
