@@ -18,8 +18,10 @@ pipeline {
 
         stage('Terraform Init') {
             steps {
-                withAWS(credentials: 'aws-creds', region: 'us-east-1') {
-                    powershell 'terraform init'
+                dir('terraform') {
+                    withAWS(credentials: 'aws-creds', region: 'us-east-1') {
+                        powershell 'terraform init'
+                    }
                 }
             }
         }
@@ -29,20 +31,24 @@ pipeline {
                 expression { params.ACTION == 'apply' }
             }
             steps {
-                withAWS(credentials: 'aws-creds', region: 'us-east-1') {
-                    powershell 'terraform plan -out=tfplan'
+                dir('terraform') {
+                    withAWS(credentials: 'aws-creds', region: 'us-east-1') {
+                        powershell 'terraform plan -out=tfplan'
+                    }
                 }
             }
         }
 
         stage('Terraform Apply / Destroy') {
             steps {
-                withAWS(credentials: 'aws-creds', region: 'us-east-1') {
-                    script {
-                        if (params.ACTION == 'apply') {
-                            powershell 'terraform apply -auto-approve tfplan'
-                        } else {
-                            powershell 'terraform destroy -auto-approve'
+                dir('terraform') {
+                    withAWS(credentials: 'aws-creds', region: 'us-east-1') {
+                        script {
+                            if (params.ACTION == 'apply') {
+                                powershell 'terraform apply -auto-approve tfplan'
+                            } else {
+                                powershell 'terraform destroy -auto-approve'
+                            }
                         }
                     }
                 }
