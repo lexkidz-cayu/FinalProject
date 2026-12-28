@@ -46,7 +46,7 @@ resource "aws_security_group" "bootcamp_sg" {
 resource "aws_instance" "app_server" {
   ami                    = data.aws_ami.ubuntu.id
   instance_type          = "t2.micro"
-  key_name               = "us-east-1" 
+  key_name               = "MyfirstKeyPair" 
   vpc_security_group_ids = [aws_security_group.bootcamp_sg.id]
 
   user_data = <<-EOF
