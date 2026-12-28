@@ -8,6 +8,6 @@ public class HelloWorldTest {
     @Test
     public void testGetMessage() {
         HelloWorld app = new HelloWorld();
-        assertEquals("Hello, World!", app.getMessage());
+        assertEquals("You completed DevOps bootcamp Batch 17!", app.getMessage());
     }
 }
