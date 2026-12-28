@@ -54,7 +54,7 @@ resource "aws_instance" "app_server" {
               apt-get update -y
               apt-get install -y git openjdk-17-jdk maven
               cd /home/ubuntu
-              git clone https://github.com /home/ubuntu/FinalProject
+              git clone https://github.com/lexkidz-cayu/FinalProject /home/ubuntu/FinalProject
               cd FinalProject
               mvn clean package
               java -cp target/hello-world-1.0-SNAPSHOT.jar com.bootcamp.HelloWorld > /home/ubuntu/app_output.log 2>&1
