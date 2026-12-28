@@ -1,0 +1,52 @@
+pipeline {
+    agent any
+
+    parameters {
+        choice(
+            name: 'ACTION',
+            choices: ['apply', 'destroy'],
+            description: 'Select apply to create EC2 & deploy app, or destroy to tear down resources'
+        )
+    }
+
+    stages {
+        stage('Checkout Code') {
+            steps {
+                checkout scm
+            }
+        }
+
+        stage('Terraform Init') {
+            steps {
+                withAWS(credentials: 'aws-creds', region: 'us-east-1') {
+                    powershell 'terraform init'
+                }
+            }
+        }
+
+        stage('Terraform Plan') {
+            when {
+                expression { params.ACTION == 'apply' }
+            }
+            steps {
+                withAWS(credentials: 'aws-creds', region: 'us-east-1') {
+                    powershell 'terraform plan -out=tfplan'
+                }
+            }
+        }
+
+        stage('Terraform Apply / Destroy') {
+            steps {
+                withAWS(credentials: 'aws-creds', region: 'us-east-1') {
+                    script {
+                        if (params.ACTION == 'apply') {
+                            powershell 'terraform apply -auto-approve tfplan'
+                        } else {
+                            powershell 'terraform destroy -auto-approve'
+                        }
+                    }
+                }
+            }
+        }
+    }
+}

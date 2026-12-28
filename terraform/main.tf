@@ -11,7 +11,7 @@ provider "aws" {
   region = "us-east-1"
 }
 
-# Fetch latest Ubuntu 22.04 LTS AMI
+# Automatically fetch the latest Ubuntu 22.04 LTS AMI in us-east-1
 data "aws_ami" "ubuntu" {
   most_recent = true
   owners      = ["099720109477"] # Canonical
@@ -22,10 +22,10 @@ data "aws_ami" "ubuntu" {
   }
 }
 
-# Security Group allowing SSH
+# Security Group allowing SSH (Port 22)
 resource "aws_security_group" "bootcamp_sg" {
-  name        = "bootcamp-hello-world-sg"
-  description = "Allow SSH access"
+  name        = "bootcamp-finalproject-sg"
+  description = "Allow SSH access for DevOps FinalProject"
 
   ingress {
     from_port   = 22
@@ -42,11 +42,11 @@ resource "aws_security_group" "bootcamp_sg" {
   }
 }
 
-# EC2 Instance
+# EC2 Instance that installs Java/Maven, clones FinalProject, builds, and runs it
 resource "aws_instance" "app_server" {
   ami                    = data.aws_ami.ubuntu.id
   instance_type          = "t2.micro"
-  key_name               = "AKIA4RRRQTT77LE6XR33!" # Replace with your existing EC2 Key Pair
+  key_name               = "AKIA4RRRQTT77LE6XR33"
   vpc_security_group_ids = [aws_security_group.bootcamp_sg.id]
 
   user_data = <<-EOF
@@ -57,7 +57,8 @@ resource "aws_instance" "app_server" {
               git clone https://github.com
               cd FinalProject
               mvn clean package
-              java -cp target/hello-world-1.0-SNAPSHOT.jar com.bootcamp.HelloWorld > /home/ubuntu/app_output.log
+              java -cp target/hello-world-1.0-SNAPSHOT.jar com.bootcamp.HelloWorld > /home/ubuntu/app_output.log 2>&1
+              chown ubuntu:ubuntu /home/ubuntu/app_output.log
               EOF
 
   tags = {
@@ -65,6 +66,13 @@ resource "aws_instance" "app_server" {
   }
 }
 
+# Outputs printed in Jenkins console after apply
 output "ec2_public_ip" {
-  value = aws_instance.app_server.public_ip
+  description = "Public IP of the EC2 instance"
+  value       = aws_instance.app_server.public_ip
+}
+
+output "ssh_command" {
+  description = "Command to connect to the EC2 instance"
+  value       = "ssh -i ~/.ssh/YOUR_KEY.pem ubuntu@${aws_instance.app_server.public_ip}"
 }
