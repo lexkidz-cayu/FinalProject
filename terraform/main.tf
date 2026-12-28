@@ -53,12 +53,12 @@ resource "aws_instance" "app_server" {
               #!/bin/bash
               apt-get update -y
               apt-get install -y git openjdk-17-jdk maven
-              cd /home/ubuntu
               git clone https://github.com/lexkidz-cayu/FinalProject /home/ubuntu/FinalProject
-              cd FinalProject
+              cd /home/ubuntu/FinalProject
+              export MAVEN_OPTS="-Xmx512m -Dmaven.wagon.http.connectionTimeout=15000 -Dmaven.wagon.http.readTimeout=15000"
               mvn clean package
               java -cp target/hello-world-1.0-SNAPSHOT.jar com.bootcamp.HelloWorld > /home/ubuntu/app_output.log 2>&1
-              chown ubuntu:ubuntu /home/ubuntu/app_output.log
+              chown -R ubuntu:ubuntu /home/ubuntu/FinalProject /home/ubuntu/app_output.log
               EOF
 
   tags = {
